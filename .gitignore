@@ -28,3 +28,5 @@ scripts/.cache/
 
 # Scratch files (kept out of the repo and out of agent checkpoints)
 tmp/
+
+.vercel

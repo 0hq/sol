@@ -36,6 +36,9 @@ const MAX_AUTO_RATE = AUTO_SPEED_MAX;
 const MAX_TRAJECTORY_LOADS = 3;
 
 export class App {
+  discoveryHit?: (x: number, y: number) => boolean;
+  discoveryDraw?: () => void;
+  discoveryClick?: (x: number, y: number) => boolean;
   readonly world = new World();
   readonly clock = new Clock();
   readonly camera = new Camera();
@@ -144,10 +147,11 @@ export class App {
     this.viewState.trailFrame = this.autoFrame;
     profiler.measure("render", () => this.renderer.render(this.world, this.camera, this.viewState));
 
+    this.discoveryDraw?.();
     if (this.pointer && (this.hoverDirty || now - this.lastHoverMs >= HOVER_REFRESH_MS)) {
       const pointer = this.pointer;
       this.hovered = profiler.measure("hover", () => this.renderer.picks.pick(pointer.x, pointer.y));
-      this.canvas.style.cursor = this.hovered ? "pointer" : "";
+      this.canvas.style.cursor = this.hovered || this.discoveryHit?.(pointer.x,pointer.y) ? "pointer" : "";
       this.hoverDirty = false;
       this.lastHoverMs = now;
     }
@@ -278,15 +282,16 @@ export class App {
         this.camera.pinch(factor, from.x, from.y, to.x, to.y);
         this.hoverDirty = true;
       },
-      click: (x, y) => this.select(this.renderer.picks.pick(x, y)?.target ?? null),
+      click: (x, y) => { if (!this.discoveryClick?.(x,y)) this.select(this.renderer.picks.pick(x, y)?.target ?? null); },
       doubleClick: (x, y) => {
+        if (this.discoveryHit?.(x,y)) return;
         const picked = this.renderer.picks.pick(x, y);
         if (picked) this.follow(picked.target);
       },
     });
 
     window.addEventListener("keydown", (event) => {
-      if (event.target instanceof HTMLInputElement && event.target.type === "text") return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement && event.key === " ") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       switch (event.key) {
         case "Escape":
