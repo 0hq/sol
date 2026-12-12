@@ -136,7 +136,7 @@ export class AsteroidPopulation {
   }
 
   static async load(exclude: (name: string) => boolean): Promise<AsteroidPopulation> {
-    const response = await fetch("/data/asteroids.json");
+    const response = await fetch("data/asteroids.json");
     if (!response.ok) throw new Error(`asteroids.json: HTTP ${response.status}`);
     return new AsteroidPopulation(await response.json() as AsteroidFile, exclude);
   }

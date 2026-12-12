@@ -498,7 +498,7 @@ export class App {
     if (!pending) {
       pending = this.acquireLoadSlot().then(async () => {
         try {
-          const response = await fetch(`/${body.mission!.trajectoryFile}`);
+          const response = await fetch(`${body.mission!.trajectoryFile}`);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           this.world.catalog.applyMission(body, await response.json() as MissionFile);
         } catch (error) {
@@ -541,13 +541,13 @@ export class App {
   private loadRuntimeData(): void {
     // High-resolution planet and small-body ephemerides; the element tables
     // bundled with the app serve until this arrives.
-    fetch("/data/ephemerides.json")
+    fetch("data/ephemerides.json")
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((file: EphemerisFile) => this.world.catalog.applyEphemerides(file))
       .catch((error: unknown) => console.error("High-resolution ephemerides failed to load:", error))
       // The Moon's series is large and matters mostly where spacecraft meet
       // it, so it comes last.
-      .then(() => fetch("/data/moon.json"))
+      .then(() => fetch("data/moon.json"))
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((file: { moon: EphemerisSeries }) => this.world.catalog.applySeries("Moon", file.moon))
       .catch((error: unknown) => console.error("Lunar ephemeris failed to load:", error));

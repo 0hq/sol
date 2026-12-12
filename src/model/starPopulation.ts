@@ -115,7 +115,7 @@ export class StarPopulation {
   }
 
   static async load(): Promise<StarPopulation> {
-    const response = await fetch("/data/stars.json");
+    const response = await fetch("data/stars.json");
     if (!response.ok) throw new Error(`stars.json: HTTP ${response.status}`);
     return new StarPopulation(await response.json() as StarFile);
   }

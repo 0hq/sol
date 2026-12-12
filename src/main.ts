@@ -1,16 +1,14 @@
 import "./style.css";
-import { inject } from "@vercel/analytics";
+import { installSkydex } from "./skydex";
 import { App } from "./app";
 import { installConsoleApi } from "./ui/consoleApi";
-
-inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
 const app = new App(document.getElementById("canvas") as HTMLCanvasElement);
 installConsoleApi(app);
 app.start();
 
-import { installSkydex } from "./skydex";
-installSkydex(app).catch(error => {
+installSkydex(app).catch((error) => {
   console.error(error);
-  document.getElementById("legend")!.textContent = "Unable to load Skydex · reload to retry";
+  document.getElementById("legend")!.textContent =
+    "Unable to load Skydex · reload to retry";
 });

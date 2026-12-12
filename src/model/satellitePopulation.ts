@@ -177,7 +177,7 @@ export class SatellitePopulation {
   }
 
   static async load(): Promise<SatellitePopulation> {
-    const response = await fetch("/data/satellites.json");
+    const response = await fetch("data/satellites.json");
     if (!response.ok) throw new Error(`satellites.json: HTTP ${response.status}`);
     return new SatellitePopulation(await response.json() as SatelliteFile);
   }
